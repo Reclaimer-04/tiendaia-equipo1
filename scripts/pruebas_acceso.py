@@ -1,0 +1,210 @@
+"""Matriz de pruebas de acceso de TiendaIA (Laboratorio 6).
+
+Uso:
+python scripts/pruebas_acceso.py http://localhost:8081
+
+Lee ADMIN_PASSWORD y JWT_SECRET del archivo .env.
+"""
+
+import base64
+import json
+import subprocess
+import sys
+import time
+
+import jwt
+import requests
+
+GW = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8081"
+
+ENV = dict(
+    l.strip().split("=", 1)
+    for l in open(".env", encoding="utf-8")
+    if "=" in l and not l.startswith("#")
+)
+
+CLAVES = {
+    "admin": ENV["ADMIN_PASSWORD"],
+    "vendedor": "vende-2026-seguro",
+    "analista": "anali-2026-seguro",
+}
+
+resultados = []
+
+
+def login(usuario):
+    """Devuelve el JWT del usuario."""
+    r = requests.post(
+        f"{GW}/api/auth/login",
+        timeout=10,
+        json={
+            "usuario": usuario,
+            "contrasena": CLAVES[usuario]
+        }
+    )
+    r.raise_for_status()
+    return r.json()["access_token"]
+
+
+def alterar(token):
+    """Modifica el payload sin volver a firmar."""
+
+    cab, carga, firma = token.split(".")
+
+    datos = json.loads(
+        base64.urlsafe_b64decode(
+            carga + "=" * (-len(carga) % 4)
+        )
+    )
+
+    datos["roles"] = ["admin"]
+
+    nueva = base64.urlsafe_b64encode(
+        json.dumps(datos).encode()
+    ).decode()
+
+    return f"{cab}.{nueva.rstrip('=')}.{firma}"
+
+
+def probar(nombre, esperado, metodo, ruta, token=None, cuerpo=None):
+    cab = {"Authorization": f"Bearer {token}"} if token else {}
+
+    r = requests.request(
+        metodo,
+        f"{GW}{ruta}",
+        json=cuerpo,
+        headers=cab,
+        timeout=30,
+    )
+
+    resultados.append(
+        (nombre, esperado, r.status_code)
+    )
+
+    time.sleep(0.15)
+
+
+def directo(nombre, esperado, clave=""):
+    codigo = (
+        "import requests; "
+        "print(requests.get("
+        "'http://clientes:8000/clientes', "
+        f"headers={{'x-api-key':'{clave}'}}"
+        ").status_code)"
+    )
+
+    salida = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "ventas",
+            "python",
+            "-c",
+            codigo,
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    resultados.append(
+        (
+            nombre,
+            esperado,
+            int(salida.stdout.strip() or 0),
+        )
+    )
+
+
+T = {u: login(u) for u in CLAVES}
+
+expirado = jwt.encode(
+    {
+        "sub": "admin",
+        "roles": ["admin"],
+        "exp": int(time.time()) - 60,
+    },
+    ENV["JWT_SECRET"],
+    algorithm="HS256",
+)
+
+probar(
+    "login con contraseña incorrecta",
+    401,
+    "POST",
+    "/api/auth/login",
+    cuerpo={
+        "usuario": "admin",
+        "contrasena": "incorrecta",
+    },
+)
+
+probar(
+    "GET clientes sin token",
+    401,
+    "GET",
+    "/api/clientes",
+)
+
+probar(
+    "GET clientes con token alterado",
+    401,
+    "GET",
+    "/api/clientes",
+    alterar(T["vendedor"]),
+)
+
+probar(
+    "GET clientes con token expirado",
+    401,
+    "GET",
+    "/api/clientes",
+    expirado,
+)
+
+probar(
+    "GET productos sin token",
+    200,
+    "GET",
+    "/api/productos",
+)
+
+probar(
+    "vendedor: POST productos",
+    403,
+    "POST",
+    "/api/productos",
+    T["vendedor"],
+    {"nombre": "Prueba", "precio": 1.0},
+)
+
+probar(
+    "analista: GET ventas",
+    200,
+    "GET",
+    "/api/ventas",
+    T["analista"],
+)
+
+directo(
+    "Clientes directo sin clave",
+    401,
+)
+
+directo(
+    "Clientes directo con clave falsa",
+    403,
+    "tia_falsa",
+)
+
+print(f"{'Prueba':45} {'Esperado':>8} {'Obtenido':>8}")
+
+for nombre, esperado, obtenido in resultados:
+    marca = "OK" if esperado == obtenido else "FALLA"
+    print(
+        f"{nombre:45} "
+        f"{esperado:>8} "
+        f"{obtenido:>8} "
+        f"{marca}"
+    )
