@@ -198,6 +198,74 @@ directo(
     "tia_falsa",
 )
 
+# vendedor puede crear clientes
+probar(
+    "vendedor: POST clientes",
+    201,
+    "POST",
+    "/api/clientes",
+    T["vendedor"],
+    {
+        "nombre": "Cliente Prueba",
+        "correo": f"prueba{int(time.time())}@ejemplo.com"
+    }
+)
+
+# vendedor puede registrar ventas
+probar(
+    "vendedor: POST ventas",
+    201,
+    "POST",
+    "/api/ventas",
+    T["vendedor"],
+    {
+        "cliente_id": 1,
+        "producto_id": 1,
+        "cantidad": 1
+    }
+)
+
+# analista no puede registrar ventas
+probar(
+    "analista: POST ventas",
+    403,
+    "POST",
+    "/api/ventas",
+    T["analista"],
+    {
+        "cliente_id": 1,
+        "producto_id": 1,
+        "cantidad": 1
+    }
+)
+
+# analista no puede entrenar
+probar(
+    "analista: POST ia/train",
+    403,
+    "POST",
+    "/api/ia/train",
+    T["analista"]
+)
+
+# admin sí puede entrenar
+probar(
+    "admin: POST ia/train",
+    200,
+    "POST",
+    "/api/ia/train",
+    T["admin"]
+)
+
+# vendedor no puede borrar clientes
+probar(
+    "vendedor: DELETE clientes",
+    403,
+    "DELETE",
+    "/api/clientes/1",
+    T["vendedor"]
+)
+
 print(f"{'Prueba':45} {'Esperado':>8} {'Obtenido':>8}")
 
 for nombre, esperado, obtenido in resultados:
