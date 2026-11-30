@@ -277,7 +277,6 @@ services:
     volumes: [auth_data:/data]
     # TEMPORAL para usar Swagger en el Paso 5 (se cierra en la Parte F)
     networks: [interna, publica]
-    ports: ["127.0.0.1:8001:8000"]
 
 volumes:
   mysql_data:
