@@ -129,16 +129,35 @@ def registrar_usuario(u: UsuarioIn, _=Depends(requiere_admin)):
 def registrar_servicio(s: ServicioIn, _=Depends(requiere_admin)):
     """Genera una API Key nueva para un microservicio (solo admin)."""
     clave = "tia_" + secrets.token_urlsafe(32)
+
     DB.execute(
         "INSERT OR REPLACE INTO servicios VALUES (?,?,?)",
         (s.servicio, hashlib.sha256(clave.encode()).hexdigest(), time.time()),
     )
+
     DB.commit()
+
     return {
         "servicio": s.servicio,
         "api_key": clave,
         "aviso": "Guárdela ahora: no se puede volver a consultar",
     }
+
+
+@app.delete("/auth/servicios/{servicio}", status_code=204)
+def revocar_servicio(servicio: str, _=Depends(requiere_admin)):
+    cursor = DB.execute(
+        "DELETE FROM servicios WHERE servicio=?",
+        (servicio,)
+    )
+
+    if cursor.rowcount == 0:
+        raise HTTPException(
+            404,
+            "Servicio no encontrado"
+        )
+
+    DB.commit()
 
 
 @app.get("/auth/validar-clave")

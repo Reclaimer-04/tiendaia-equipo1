@@ -1,4 +1,4 @@
-"""Matriz de pruebas de acceso de TiendaIA (Laboratorio 6).
+﻿"""Matriz de pruebas de acceso de TiendaIA (Laboratorio 6).
 
 Uso:
 python scripts/pruebas_acceso.py http://localhost:8081
@@ -332,6 +332,66 @@ prueba_rmq(
     "inferencias"
 )
 
+
+# --- Pruebas de gestión y revocación de API keys (Lab. 7 - Paso 5) ---
+probar(
+    "vendedor: DELETE auth/servicios",
+    403,
+    "DELETE",
+    "/api/auth/servicios/notificaciones",
+    T["vendedor"],
+)
+
+# Asegurar una clave activa en notificaciones para probar su revocación (204)
+probar(
+    "admin: POST auth/servicios",
+    201,
+    "POST",
+    "/api/auth/servicios",
+    T["admin"],
+    {"servicio": "notificaciones"},
+)
+
+probar(
+    "admin: DELETE auth/servicios",
+    204,
+    "DELETE",
+    "/api/auth/servicios/notificaciones",
+    T["admin"],
+)
+
+probar(
+    "admin: DELETE servicio inexistente",
+    404,
+    "DELETE",
+    "/api/auth/servicios/inexistente",
+    T["admin"],
+)
+
+# --- Prueba de línea de auditoría JSON de un DELETE (Lab. 7 - Paso 5) ---
+def prueba_auditoria_delete():
+    salida = subprocess.run(
+        ["docker", "compose", "logs", "--no-log-prefix", "--tail", "60", "gateway"],
+        capture_output=True,
+        text=True,
+    )
+    campos_requeridos = {"timestamp", "usuario", "metodo", "ruta", "estado"}
+    encontrado = False
+    for linea in salida.stdout.splitlines():
+        linea = linea.strip()
+        if linea.startswith("{") and linea.endswith("}"):
+            try:
+                data = json.loads(linea)
+                if campos_requeridos.issubset(data.keys()) and data.get("metodo") == "DELETE":
+                    encontrado = True
+                    break
+            except json.JSONDecodeError:
+                pass
+    obtenido = "OK_DELETE" if encontrado else "SIN_LOG_DELETE"
+    resultados.append(("gateway: auditoria JSON de DELETE", "OK_DELETE", obtenido))
+
+prueba_auditoria_delete()
+
 print(f"{'Prueba':45} {'Esperado':>12} {'Obtenido':>12}")
 
 for nombre, esperado, obtenido in resultados:
@@ -342,3 +402,6 @@ for nombre, esperado, obtenido in resultados:
         f"{str(obtenido):>12} "
         f"{marca}"
     )
+
+
+
