@@ -85,7 +85,7 @@ services:
     build: {<<: *construir, args: {SERVICIO: ventas}}
     environment:
       REDIS_HOST: redis
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_HOST: amqp://ventas:${RMQ_CLAVE_VENTAS}@rabbitmq:5672/%2F
       API_KEY: ${API_KEY_VENTAS:-}
     networks: [interna]
     depends_on:
@@ -105,7 +105,7 @@ services:
       VENTAS_URL: http://ventas:8000
       MODELO_PATH: /modelos/modelo.joblib
       REDIS_HOST: redis
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_HOST: amqp://ia:${RMQ_CLAVE_IA}@rabbitmq:5672/%2F
       API_KEY: ${API_KEY_IA:-}
     volumes:
       - modelos:/modelos
@@ -136,13 +136,20 @@ services:
       ia:
         condition: service_healthy
 
-  # Broker y consumidores en segundo plano
+    # Broker y consumidores en segundo plano
   rabbitmq:
     image: rabbitmq:4-management
     restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+
     ports:
       - "127.0.0.1:15672:15672"
+
     networks: [interna, gestion]
+
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -157,7 +164,7 @@ services:
       disable: true
     environment:
       REDIS_HOST: redis
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_HOST: amqp://notificaciones:${RMQ_CLAVE_NOTIF}@rabbitmq:5672/%2F
     networks: [interna]
     depends_on:
       rabbitmq:
@@ -174,7 +181,7 @@ services:
     environment:
       MODELO_PATH: /modelos/modelo.joblib
       REDIS_HOST: redis
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_HOST: amqp://worker:${RMQ_CLAVE_WORKER}@rabbitmq:5672/%2F
       RETARDO_MS: "200"
     volumes:
       - modelos:/modelos

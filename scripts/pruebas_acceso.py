@@ -266,13 +266,79 @@ probar(
     T["vendedor"]
 )
 
-print(f"{'Prueba':45} {'Esperado':>8} {'Obtenido':>8}")
+def prueba_rmq(nombre, esperado, servicio, accion, destino):
+    codigo = open("scripts/prueba_rmq.py", encoding="utf-8").read()
+
+    salida = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            servicio,
+            "python",
+            "-",
+            accion,
+            destino,
+        ],
+        input=codigo,
+        capture_output=True,
+        text=True,
+    )
+
+    obtenido = "PERMITIDO"
+
+    if "RECHAZADO" in salida.stdout:
+        obtenido = "RECHAZADO"
+
+    resultados.append(
+        (
+            nombre,
+            esperado,
+            obtenido
+        )
+    )
+
+
+prueba_rmq(
+    "worker publica en tienda.eventos",
+    "RECHAZADO",
+    "worker",
+    "publicar",
+    "tienda.eventos"
+)
+
+prueba_rmq(
+    "ventas lee inferencias",
+    "RECHAZADO",
+    "ventas",
+    "leer",
+    "inferencias"
+)
+
+prueba_rmq(
+    "ia lee notificaciones",
+    "RECHAZADO",
+    "ia",
+    "leer",
+    "notificaciones"
+)
+
+prueba_rmq(
+    "worker lee inferencias",
+    "PERMITIDO",
+    "worker",
+    "leer",
+    "inferencias"
+)
+
+print(f"{'Prueba':45} {'Esperado':>12} {'Obtenido':>12}")
 
 for nombre, esperado, obtenido in resultados:
     marca = "OK" if esperado == obtenido else "FALLA"
     print(
         f"{nombre:45} "
-        f"{esperado:>8} "
-        f"{obtenido:>8} "
+        f"{str(esperado):>12} "
+        f"{str(obtenido):>12} "
         f"{marca}"
     )
