@@ -1,86 +1,114 @@
-"""Microservicio Clientes de TiendaIA (Laboratorio 2).
-Expone un CRUD (crear, leer, actualizar, borrar) de clientes mediante una API REST
-hecha con FastAPI. Los datos se guardan en MySQL usando SQLAlchemy Core.
-No llama a otros servicios: el microservicio Ventas lo consulta por HTTP para
-validar que un cliente exista, y el API Gateway le reenvia las peticiones externas.
-"""
 import os
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import (Column, Integer, MetaData, String, Table, create_engine,
-                        delete, insert, select, update)
+from sqlalchemy import (
+    Column,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    create_engine,
+    delete,
+    insert,
+    select,
+    update,
+)
 from sqlalchemy.exc import IntegrityError
-from seguridad import requiere_servicio  # Lab. 6: valida x-api-key con Auth
+from cripto import DatoAlterado, cifrar, descifrar, indice
+from seguridad import requiere_servicio
 
-# ==============================================================================
-# Base de datos
-# ==============================================================================
+
 engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
-
 meta = MetaData()
 clientes = Table(
-    "clientes", meta,
+    "clientes",
+    meta,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("nombre", String(100), nullable=False),
-    Column("correo", String(120), nullable=False, unique=True),
+    Column("correo_cif", String(255), nullable=False),
+    Column("correo_idx", String(64), nullable=False, unique=True),
 )
 meta.create_all(engine)
 
-app = FastAPI(
-    title="TiendaIA - Clientes",
-    dependencies=[Depends(requiere_servicio)],  # Lab. 6
-)
+app = FastAPI(title="TiendaIA Clientes", dependencies=[Depends(requiere_servicio)])
 
-# ==============================================================================
-# Modelo de entrada
-# ==============================================================================
+
 class ClienteIn(BaseModel):
     nombre: str = Field(min_length=1, max_length=100)
-    correo: str = Field(pattern=r"^\S+@\S+\.\S+$")
+    correo: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=120)
 
-# ==============================================================================
-# Endpoints
-# ==============================================================================
+
+def a_fila(cli: ClienteIn) -> dict:
+    return {
+        "nombre": cli.nombre,
+        "correo_cif": cifrar(cli.correo),
+        "correo_idx": indice(cli.correo),
+    }
+
+
+def a_json(fila) -> dict:
+    try:
+        correo = descifrar(fila.correo_cif)
+    except DatoAlterado:
+        raise HTTPException(500, f"Integridad comprometida en el cliente {fila.id}")
+    return {"id": fila.id, "nombre": fila.nombre, "correo": correo}
+
+
 @app.get("/health")
 def salud():
     return {"servicio": "clientes", "status": "ok"}
 
-@app.post("/clientes", status_code=201)
-def crear(c: ClienteIn):
-    with engine.begin() as conn:
-        try:
-            res = conn.execute(insert(clientes).values(**c.model_dump()))
-            return {"id": res.lastrowid, **c.model_dump()}
-        except IntegrityError:
-            raise HTTPException(409, "El correo ya esta registrado")
 
 @app.get("/clientes")
 def listar():
-    with engine.connect() as conn:
-        return [dict(r._mapping) for r in conn.execute(select(clientes))]
+    with engine.connect() as c:
+        return [a_json(f) for f in c.execute(select(clientes))]
+
+
+@app.get("/clientes/buscar")
+def buscar(correo: str):
+    with engine.connect() as c:
+        f = c.execute(
+            select(clientes).where(clientes.c.correo_idx == indice(correo))
+        ).first()
+    if f is None:
+        raise HTTPException(404, "Cliente no encontrado")
+    return a_json(f)
+
 
 @app.get("/clientes/{cliente_id}")
 def obtener(cliente_id: int):
-    with engine.connect() as conn:
-        r = conn.execute(select(clientes).where(clientes.c.id == cliente_id)).first()
-        if r is None:
-            raise HTTPException(404, "Cliente no encontrado")
-        return dict(r._mapping)
+    with engine.connect() as c:
+        f = c.execute(select(clientes).where(clientes.c.id == cliente_id)).first()
+    if f is None:
+        raise HTTPException(404, "Cliente no encontrado")
+    return a_json(f)
+
+
+@app.post("/clientes", status_code=201)
+def crear(cli: ClienteIn):
+    try:
+        with engine.begin() as c:
+            r = c.execute(insert(clientes).values(**a_fila(cli)))
+    except IntegrityError:
+        raise HTTPException(409, "El correo ya está registrado")
+    return {"id": r.inserted_primary_key[0], **cli.model_dump()}
+
 
 @app.put("/clientes/{cliente_id}")
-def actualizar(cliente_id: int, c: ClienteIn):
-    with engine.begin() as conn:
-        try:
-            res = conn.execute(update(clientes).where(clientes.c.id == cliente_id)
-                               .values(**c.model_dump()))
-            if res.rowcount == 0:
-                raise HTTPException(404, "Cliente no encontrado")
-            return {"id": cliente_id, **c.model_dump()}
-        except IntegrityError:
-            raise HTTPException(409, "El correo ya esta registrado")
+def actualizar(cliente_id: int, cli: ClienteIn):
+    with engine.begin() as c:
+        r = c.execute(
+            update(clientes).where(clientes.c.id == cliente_id).values(**a_fila(cli))
+        )
+    if r.rowcount == 0:
+        raise HTTPException(404, "Cliente no encontrado")
+    return {"id": cliente_id, **cli.model_dump()}
+
 
 @app.delete("/clientes/{cliente_id}", status_code=204)
 def eliminar(cliente_id: int):
-    with engine.begin() as conn:
-        if conn.execute(delete(clientes).where(clientes.c.id == cliente_id)).rowcount == 0:
-            raise HTTPException(404, "Cliente no encontrado")
+    with engine.begin() as c:
+        r = c.execute(delete(clientes).where(clientes.c.id == cliente_id))
+    if r.rowcount == 0:
+        raise HTTPException(404, "Cliente no encontrado")
