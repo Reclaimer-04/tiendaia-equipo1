@@ -233,3 +233,9 @@ seaweed/s3.json
 bench.env
 *.joblib
 .env.claves
+
+# Laboratorio 7: llaves, certificado local y respaldos temporales
+secretos/
+root.crt
+clientes_antes.json
+*.bak
