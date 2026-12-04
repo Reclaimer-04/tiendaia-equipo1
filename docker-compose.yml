@@ -1,4 +1,4 @@
-# TiendaIA - Laboratorios 2, 3, 4, 5 y 6
+# TiendaIA - Laboratorios 2, 3, 4, 5, 6 y 7 (Parte A)
 # Iniciar con: docker compose --env-file .env --env-file .env.claves up -d --build
 # Antes: cp .env.ejemplo .env y configurar los valores.
 
@@ -261,11 +261,20 @@ services:
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
       - ./perimetro/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    ports:
-      - "8081:80"
     networks: [publica]
     depends_on:
       - gateway
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    networks: [publica]
+    environment: {DOMINIO: "${DOMINIO:-localhost}"}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web]
 
   auth:
     <<: *servicio
@@ -285,6 +294,7 @@ volumes:
   modelos:
   seaweed_data:
   auth_data:
+  caddy_data:
 
 networks:
   publica: {}
