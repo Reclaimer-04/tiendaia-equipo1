@@ -1,0 +1,14 @@
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-07 05:50 +0000
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.000014s latency).
+Other addresses for localhost (not scanned): ::1
+Not shown: 65529 closed tcp ports (reset)
+PORT      STATE    SERVICE
+80/tcp    filtered http
+111/tcp   open     rpcbind
+443/tcp   filtered https
+10000/tcp filtered snet-sensor-mgmt
+15672/tcp filtered unknown
+55293/tcp open     unknown
+
+Nmap done: 1 IP address (1 host up) scanned in 2.85 seconds

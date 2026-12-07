@@ -1,0 +1,79 @@
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-07 05:07 +0000
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.000011s latency).
+Other addresses for localhost (not scanned): ::1
+Not shown: 65528 closed tcp ports (reset)
+PORT      STATE    SERVICE
+80/tcp    filtered http
+111/tcp   open     rpcbind
+443/tcp   filtered https
+8333/tcp  filtered bitcoin
+10000/tcp filtered snet-sensor-mgmt
+15672/tcp filtered unknown
+55293/tcp open     unknown
+
+Nmap done: 1 IP address (1 host up) scanned in 3.66 seconds
+SERVICE          PORTS
+auth             8000/tcp
+azurite          127.0.0.1:10000->10000/tcp
+caddy            0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+clientes         8000/tcp
+gateway          8000/tcp
+ia               8000/tcp
+ia_listener      
+imagenes         8000/tcp
+mongo            27017/tcp
+mysql            3306/tcp, 33060/tcp
+notificaciones   8000/tcp
+productos        8000/tcp
+rabbitmq         127.0.0.1:15672->15672/tcp
+redis            6379/tcp
+seaweedfs        127.0.0.1:8333->8333/tcp
+ventas           8000/tcp
+web              80/tcp
+worker           8000/tcp
+  TCP    0.0.0.0:80             0.0.0.0:0              LISTENING       18184
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1368
+  TCP    0.0.0.0:443            0.0.0.0:0              LISTENING       18184
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+  TCP    0.0.0.0:2179           0.0.0.0:0              LISTENING       2972
+  TCP    0.0.0.0:5040           0.0.0.0:0              LISTENING       11044
+  TCP    0.0.0.0:8090           0.0.0.0:0              LISTENING       3852
+  TCP    0.0.0.0:27036          0.0.0.0:0              LISTENING       11816
+  TCP    0.0.0.0:49664          0.0.0.0:0              LISTENING       944
+  TCP    0.0.0.0:49665          0.0.0.0:0              LISTENING       1020
+  TCP    0.0.0.0:49666          0.0.0.0:0              LISTENING       1896
+  TCP    0.0.0.0:49667          0.0.0.0:0              LISTENING       2504
+  TCP    0.0.0.0:49668          0.0.0.0:0              LISTENING       4356
+  TCP    0.0.0.0:50140          0.0.0.0:0              LISTENING       916
+  TCP    0.0.0.0:57621          0.0.0.0:0              LISTENING       12700
+  TCP    127.0.0.1:80           0.0.0.0:0              LISTENING       18720
+  TCP    127.0.0.1:443          0.0.0.0:0              LISTENING       18720
+  TCP    127.0.0.1:5037         0.0.0.0:0              LISTENING       3512
+  TCP    127.0.0.1:7768         0.0.0.0:0              LISTENING       12700
+  TCP    127.0.0.1:8333         0.0.0.0:0              LISTENING       18184
+  TCP    127.0.0.1:9180         0.0.0.0:0              LISTENING       5196
+  TCP    127.0.0.1:10000        0.0.0.0:0              LISTENING       18184
+  TCP    127.0.0.1:15672        0.0.0.0:0              LISTENING       18184
+  TCP    127.0.0.1:53237        0.0.0.0:0              LISTENING       11816
+  TCP    127.0.0.1:53238        0.0.0.0:0              LISTENING       11816
+  TCP    127.0.0.1:62611        0.0.0.0:0              LISTENING       10476
+  TCP    127.0.0.1:62859        0.0.0.0:0              LISTENING       6420
+  TCP    169.254.234.4:139      0.0.0.0:0              LISTENING       4
+  TCP    172.20.224.1:139       0.0.0.0:0              LISTENING       4
+  TCP    172.27.240.1:139       0.0.0.0:0              LISTENING       4
+  TCP    192.168.1.88:139       0.0.0.0:0              LISTENING       4
+  TCP    [::]:80                [::]:0                 LISTENING       18184
+  TCP    [::]:135               [::]:0                 LISTENING       1368
+  TCP    [::]:443               [::]:0                 LISTENING       18184
+  TCP    [::]:445               [::]:0                 LISTENING       4
+  TCP    [::]:2179              [::]:0                 LISTENING       2972
+  TCP    [::]:49664             [::]:0                 LISTENING       944
+  TCP    [::]:49665             [::]:0                 LISTENING       1020
+  TCP    [::]:49666             [::]:0                 LISTENING       1896
+  TCP    [::]:49667             [::]:0                 LISTENING       2504
+  TCP    [::]:49668             [::]:0                 LISTENING       4356
+  TCP    [::]:50140             [::]:0                 LISTENING       916
+  TCP    [::1]:80               [::]:0                 LISTENING       18720
+  TCP    [::1]:443              [::]:0                 LISTENING       18720
+  TCP    [::1]:62377            [::]:0                 LISTENING       5140

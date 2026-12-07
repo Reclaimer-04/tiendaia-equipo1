@@ -1,0 +1,28 @@
+Prueba                                            Esperado     Obtenido
+login con contraseña incorrecta                        401          401 OK
+GET clientes sin token                                 401          401 OK
+GET clientes con token alterado                        401          401 OK
+GET clientes con token expirado                        401          401 OK
+GET productos sin token                                200          200 OK
+vendedor: POST productos                               403          403 OK
+analista: GET ventas                                   200          200 OK
+Clientes directo sin clave                             401          401 OK
+Clientes directo con clave falsa                       403          403 OK
+vendedor: POST clientes                                201          201 OK
+vendedor: POST ventas                                  201          500 FALLA
+analista: POST ventas                                  403          403 OK
+analista: POST ia/train                                403          403 OK
+admin: POST ia/train                                   200          400 FALLA
+vendedor: DELETE clientes                              403          403 OK
+worker publica en tienda.eventos                 RECHAZADO    PERMITIDO FALLA
+ventas lee inferencias                           RECHAZADO    PERMITIDO FALLA
+ia lee notificaciones                            RECHAZADO    PERMITIDO FALLA
+worker lee inferencias                           PERMITIDO    PERMITIDO OK
+vendedor: DELETE auth/servicios                        403          403 OK
+admin: POST auth/servicios                             201          201 OK
+admin: DELETE auth/servicios                           204          204 OK
+admin: DELETE servicio inexistente                     404          404 OK
+gateway: auditoria JSON de DELETE                OK_DELETE    OK_DELETE OK
+Listing users ...
+user	tags
+admin-rmq	[administrator]

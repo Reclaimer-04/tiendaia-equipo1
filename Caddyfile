@@ -10,6 +10,11 @@
 	reverse_proxy web:80
 	# HSTS: indica al navegador que use solo HTTPS con este sitio durante un año.
 	header Strict-Transport-Security "max-age=31536000"
+	# CSP: solo se cargan scripts, estilos e imágenes del propio sitio; ninguna página
+	# ajena puede mostrar TiendaIA dentro de un marco (frame-ancestors).
+	header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+	# El cliente web no usa cámara, micrófono ni ubicación: se desactivan.
+	header Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	# Quita la cabecera Server para no revelar qué software atiende.
 	header -Server
 }

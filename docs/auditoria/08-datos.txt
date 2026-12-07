@@ -1,0 +1,41 @@
+id	correo_cif
+2	thktlFjAdWA/VALRPb1CHfg/Y+ffnPguQeXXBvZjJ0utraYNDzPKPIxH1rT6TzCW
+3	i5KuA3gTHuyQxw7n1z3iYhtAKZHxMCPPGfywqVgrcz9p2fmqhEL1DpUuq/5nCYRBvZ43geMxgnc=
+total 0
+-rwxrwxrwx 1 root root 46 Dec  4 03:05 clave_datos
+-rwxrwxrwx 1 root root 46 Dec  4 03:05 clave_indice
+DRIVER    VOLUME NAME
+local     4a7bf40c2cd27e07b9c7ee0b32e21d3247c6e82f062416b16d02fd81cc42cd33
+local     5b89aaa22bf8bed05c05af5a4f6b27a115e6f834441a30cf8ce5d4ba6b01d14c
+local     8be734eae7b09fc2af916382dda745d35b082423f1cb7e6b59d950cbb622e0ee
+local     8cc9ddee29f234260599df5ad34a4083abd65f37712883ea9ed6432d04f023e6
+local     9bf7063b83b9b7483fba89cc9a067dac99ad01f8c90659c7f15274f9a4a8fd9f
+local     66ab05826a92c32ea1c58d7ecbed2b30c6f86c685c872e5a41f0e13ab0afd13f
+local     499bc180eaf34ad78911db39ffa86d41814d1ac0ecf5becb2ab1bd80dea993ce
+local     568e371a96f9e15af41d7172b4cea6a7e60481f51bcc565b85d4fad48e70d8a5
+local     789f99204f13f6e434286c6df5532eea7d164b20480494490e0b5550e37daa9e
+local     3727dc5ae8c4ef31ea0bd64246025c006a44ed255e3feaf4c389e27110ec4a33
+local     9037a48d5f37809cc98bab27881a99217ce8dc0c85a4cc44faa672956d43f23e
+local     759139e558a6bb2026c06c8080023b425f45a4116a6a692d9ad4f0b84e042d7a
+local     50843820b8be959c36b686218d07ccfc3c03e544b82c63376904c6784cb28107
+local     a0dc38bfa5b4d349c46706837d49b0d725ac87191c0a802c0e87e0a92922cb6f
+local     a8a6519478ac94d57905cd224f7e734e2ed2ce9139173196bf7d77a781d57707
+local     a031411893e503b9e3c14a1287340b25e24df7c14d05559eb49dc9089ec5b788
+local     acce16b096b39472579daafcf9163e3c0ae6817ef2a26c33183bcedcfc3d3a85
+local     b7ab230ddd7eef9e90a221c57cdeffadc63f1a09d2f4657bd9c27dd170b71175
+local     b9034e3abd54c44b9a26215de17b2e3d553b9de14d944c0afaf1181c22651f6c
+local     datos_proyectos
+local     ddade33b2a0dfefe665a77e5a74cecf1645d24f69fd21998db49fddb3983245a
+local     fe7a835d60d76ea8b006c04f83b52f4df754c10c8f80bfac26033fff1db778f4
+local     tiendaia-equipo1-main_modelos
+local     tiendaia-equipo1-main_mongo_data
+local     tiendaia-equipo1-main_mysql_data
+local     tiendaia-equipo1-main_redis_data
+local     tiendaia-equipo1-main_seaweed_data
+local     tiendaia-equipo1_auth_data
+local     tiendaia-equipo1_caddy_data
+local     tiendaia-equipo1_modelos
+local     tiendaia-equipo1_mongo_data
+local     tiendaia-equipo1_mysql_data
+local     tiendaia-equipo1_redis_data
+local     tiendaia-equipo1_seaweed_data

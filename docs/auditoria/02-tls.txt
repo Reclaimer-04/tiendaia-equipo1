@@ -1,0 +1,9 @@
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-07 05:09 +0000
+Nmap scan report for localhost (127.0.0.1)
+Host is up.
+Other addresses for localhost (not scanned): ::1
+
+PORT    STATE    SERVICE
+443/tcp filtered https
+
+Nmap done: 1 IP address (1 host up) scanned in 2.47 seconds
