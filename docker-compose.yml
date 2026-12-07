@@ -206,6 +206,7 @@ services:
   seaweedfs:
     image: chrislusf/seaweedfs
     restart: unless-stopped
+  
     command: >-
       server -dir=/data -volume.max=100 -master.volumeSizeLimitMB=1024
       -s3 -s3.config=/etc/seaweedfs/s3.json
